@@ -1,4 +1,6 @@
+import tempfile
 from conan import ConanFile
+from conan.api.conan_api import ConanAPI
 from conan.tools.cmake import CMakeToolchain, CMake, cmake_layout, CMakeDeps
 
 
@@ -22,6 +24,18 @@ class recipe_revisionRecipe(ConanFile):
     # Sources are located in the same place as this recipe, copy them to the recipe
     exports_sources = "CMakeLists.txt", "src/*", "include/*"
 
+    def _get_package_ref(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            conan_api = ConanAPI(cache_folder=temp_dir)
+            ref, _ = conan_api.export.export(
+                path=f"{self.recipe_folder}/conanfile.py",
+                name=self.name,
+                version=self.version,
+                user=self.user,
+                channel=self.channel)
+            self.output.info(f"Future package reference: {ref}#{ref.revision}")
+            return str(ref), ref.revision
+
     def config_options(self):
         if self.settings.os == "Windows":
             self.options.rm_safe("fPIC")
@@ -37,6 +51,9 @@ class recipe_revisionRecipe(ConanFile):
         deps = CMakeDeps(self)
         deps.generate()
         tc = CMakeToolchain(self)
+        package_ref, package_revision = self._get_package_ref()
+        tc.variables["CONAN_PACKAGE_REF"] = package_ref
+        tc.variables["CONAN_PACKAGE_REVISION"] = package_revision
         tc.generate()
 
     def build(self):

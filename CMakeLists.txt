@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.15)
 project(recipe_revision CXX)
 
-
+message(STATUS "CONAN_PACKAGE_REF: ${CONAN_PACKAGE_REF}")
+message(STATUS "CONAN_PACKAGE_REVISION: ${CONAN_PACKAGE_REVISION}")
 
 
 add_library(recipe_revision src/recipe_revision.cpp)
